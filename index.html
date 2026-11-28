@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buku Rekening — Hendro Anggoro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf1e8;--surface:#f8faf4;--text:#18261d;--muted:#5b6b5f;
+  --border:#cbd5c6;--green:#2f6b3a;--blue:#2b4c8c;--red:#c0392b;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#121a15;--surface:#1a241e;--text:#e6eee4;--muted:#9dae9f;
+    --border:#2c3a31;--green:#6fcb82;--blue:#8fb0f0;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Schibsted Grotesk",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:24px}
+main{max-width:980px;margin:0 auto}
+h1{font-weight:800;font-size:1.5rem;margin-bottom:4px}
+h2{font-weight:800;font-size:1.15rem;margin:28px 0 10px}
+.subtitle{color:var(--muted);font-size:.95rem;margin-bottom:24px}
+header{margin-bottom:28px}
+.header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.header-info{font-size:.9rem;color:var(--muted)}
+.header-info strong{color:var(--text)}
+button{font-family:inherit;font-weight:600;border:none;border-radius:8px;padding:10px 20px;cursor:pointer;font-size:.95rem;transition:opacity .15s}
+button:hover{opacity:.85}
+button:active{opacity:.7}
+.btn-print{background:var(--green);color:#fff}
+.btn-add{background:var(--blue);color:#fff}
+.btn-danger{background:var(--red);color:#fff;font-size:.8rem;padding:6px 12px}
+.btn-excel{background:#1d6f42;color:#fff}
+.btn-word{background:#185ab8;color:#fff}
+.btn-logout{background:var(--muted);color:#fff;font-size:.85rem;padding:8px 14px}
+.btn-sm{font-size:.85rem;padding:8px 14px}
+
+/* ── Login ── */
+#login-page{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px 32px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.login-box h1{font-size:1.3rem;text-align:center;margin-bottom:4px}
+.login-box .login-sub{text-align:center;color:var(--muted);font-size:.9rem;margin-bottom:24px}
+.login-box label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+.login-box input{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.95rem;background:var(--bg);color:var(--text);margin-bottom:16px}
+.login-box input:focus{outline:2px solid var(--green);outline-offset:1px}
+.login-box .btn-login{width:100%;background:var(--green);color:#fff;padding:12px;font-size:1rem}
+.login-box .login-hint{margin-top:14px;font-size:.78rem;color:var(--muted);text-align:center}
+.login-error{color:var(--red);font-size:.85rem;margin-bottom:10px;display:none}
+
+/* Stats */
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--surface);border-left:4px solid var(--border);border-radius:8px;padding:16px 20px}
+.stat.in{border-left-color:var(--green)}
+.stat.out{border-left-color:var(--blue)}
+.stat.balance{border-left-color:var(--text)}
+.stat-label{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat-value{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* Chart */
+#chart{width:100%;overflow-x:auto;margin:16px 0}
+#chart svg{width:100%;min-width:600px;height:260px}
+.chart-label{font-size:11px;fill:var(--muted)}
+.chart-line{fill:none;stroke:var(--green);stroke-width:2.5}
+.chart-area{fill:var(--green);opacity:.12}
+.chart-dot{fill:var(--green)}
+
+/* Bars */
+#bars{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.bar-label{min-width:130px;color:var(--muted)}
+.bar-track{flex:1;background:var(--surface);border-radius:6px;height:28px;overflow:hidden}
+.bar-fill{height:100%;background:var(--green);border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:.75rem;font-weight:600;min-width:40px}
+.bar-value{min-width:100px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--surface);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+tr:hover{background:var(--surface)}
+td.in{color:var(--green);font-weight:600}
+td.out{color:var(--blue);font-weight:600}
+td.balance{font-weight:800}
+td.bukti{color:var(--muted)}
+td.adj{background:rgba(200,150,0,.12)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font-size:.85rem;font-weight:600;border-radius:20px;padding:6px 16px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s}
+.chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+.chip.out.active{background:var(--blue);border-color:var(--blue)}
+.search-input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.9rem;background:var(--surface);color:var(--text);margin-bottom:12px}
+.search-input:focus{outline:2px solid var(--green);outline-offset:1px}
+
+/* Form */
+#form-tambah{background:var(--surface);border-radius:10px;padding:20px;margin-top:24px;border:1px solid var(--border)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px;font-weight:600}
+input,select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:.9rem;background:var(--bg);color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--green);outline-offset:1px}
+.form-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Report area (hidden on screen, visible in print) */
+#report{display:none}
+
+/* Print styles — format seperti laporan bank */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;color:#000;padding:0}
+  main, #login-page{display:none !important}
+  #report{display:block}
+  #report *{color:#000 !important;background:#fff !important}
+  #report .kop{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px}
+  #report .kop h1{font-size:1.3rem;margin:0;font-weight:800}
+  #report .kop p{font-size:.9rem;margin:2px 0}
+  #report .judul{text-align:center;font-size:1.1rem;font-weight:800;margin:14px 0}
+  #report .data-nasabah{font-size:.9rem;margin-bottom:12px}
+  #report .data-nasabah p{margin:2px 0}
+  #report table{width:100%;border-collapse:collapse;font-size:.78rem;font-variant-numeric:tabular-nums}
+  #report th,#report td{border:1px solid #000;padding:6px 6px;text-align:left;vertical-align:top}
+  #report th{font-weight:700;text-align:center}
+  #report td.num{text-align:right}
+  #report td.cen{text-align:center}
+  #report .total-row td{font-weight:800;border-top:2px solid #000}
+  #report .saldo-awal td{font-style:italic}
+  #report .ttd{margin-top:36px;text-align:right;width:280px}
+  #report .ttd p{margin:2px 0}
+  #report .ttd .space{height:56px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ HALAMAN LOGIN ══════════ -->
+<div id="login-page">
+  <div class="login-box">
+    <h1>🏦 Buku Rekening</h1>
+    <p class="login-sub">PT. BPR Mukomuko Makmur</p>
+    <p class="login-error" id="login-err">Username atau password salah.</p>
+    <label for="login-user">Username</label>
+    <input type="text" id="login-user" placeholder="admin" autocomplete="username">
+    <label for="login-pass">Password</label>
+    <input type="password" id="login-pass" placeholder="••••••" autocomplete="current-password">
+    <button class="btn-login" onclick="doLogin()">Masuk</button>
+    <p class="login-hint">Default: <b>admin</b> / <b>admin</b> — bisa diganti setelah masuk</p>
+  </div>
+</div>
+
+<!-- ══════════ HALAMAN UTAMA ══════════ -->
+<main id="main-page" style="display:none">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>Buku Rekening TBS Sawit</h1>
+        <p class="subtitle">Periode: Oktober 2026 — Masuk sebagai <b id="show-user">admin</b></p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-print" onclick="doPrint()">🖨 Cetak Laporan</button>
+        <button class="btn-excel" onclick="exportExcel()">📊 Export Excel</button>
+        <button class="btn-word" onclick="exportWord()">📄 Export Word</button>
+        <button class="btn-logout" onclick="doLogout()">Keluar</button>
+      </div>
+    </div>
+    <div class="header-info">
+      <strong>PT. BPR Mukomuko Makmur</strong> — Dusun Sibak, Kec. Ipuh, Kab. Mukomuko, Bengkulu<br>
+      Rekening: <strong>Hendro Anggoro</strong> — No. <strong>330.2.00024.0</strong>
+    </div>
+  </header>
+
+  <section id="stats">
+    <div class="stat in"><div class="stat-label">Total Uang Masuk</div><div class="stat-value" id="st-in">—</div></div>
+    <div class="stat out"><div class="stat-label">Total Uang Keluar</div><div class="stat-value" id="st-out">—</div></div>
+    <div class="stat balance"><div class="stat-label">Saldo Akhir</div><div class="stat-value" id="st-bal">—</div></div>
+  </section>
+
+  <section>
+    <h2>Saldo per Hari</h2>
+    <div id="chart"></div>
+  </section>
+
+  <section>
+    <h2>Pembayaran TBS per Periode</h2>
+    <div id="bars"></div>
+  </section>
+
+  <section>
+    <h2>Rincian Transaksi</h2>
+    <div class="chips">
+      <span class="chip active" data-f="all" onclick="setFilter('all')">Semua</span>
+      <span class="chip" data-f="in" onclick="setFilter('in')">Uang Masuk</span>
+      <span class="chip out" data-f="out" onclick="setFilter('out')">Uang Keluar</span>
+    </div>
+    <input type="text" class="search-input" id="cari" placeholder="Cari keterangan, bukti, atau tanggal…" oninput="render()">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Tanggal</th><th>Bukti</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Saldo</th><th></th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="form-tambah">
+    <h2>Tambah Transaksi</h2>
+    <div class="form-grid">
+      <div><label for="f-tgl">Tanggal</label><input type="date" id="f-tgl"></div>
+      <div><label for="f-jenis">Jenis</label>
+        <select id="f-jenis"><option value="in">Uang Masuk</option><option value="out">Uang Keluar</option></select>
+      </div>
+      <div><label for="f-angka">Jumlah (Rp)</label><input type="number" id="f-angka" min="1" step="1"></div>
+      <div><label for="f-bukti">No. Bukti</label><input type="text" id="f-bukti"></div>
+      <div style="grid-column:1/-1"><label for="f-ket">Keterangan</label><input type="text" id="f-ket"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-add" onclick="simpan()">💾 Simpan Transaksi</button>
+      <button class="btn-danger" onclick="hapusExtra()">🗑 Hapus Semua Tambahan</button>
+      <button class="btn-danger" onclick="ubahPassword()">🔑 Ubah Password</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cetak Laporan</h2>
+    <div class="form-grid">
+      <div><label for="p-dari">Dari Tanggal</label><input type="date" id="p-dari" value="2026-10-01"></div>
+      <div><label for="p-sampai">Sampai Tanggal</label><input type="date" id="p-sampai" value="2026-10-30"></div>
+      <div><label for="p-oleh">Disiapkan Oleh</label><input type="text" id="p-oleh" value="Hendro Anggoro"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-print" onclick="doPrint()">🖨 Cetak Laporan</button>
+      <button class="btn-excel" onclick="exportExcel()">📊 Export Excel</button>
+      <button class="btn-word" onclick="exportWord()">📄 Export Word</button>
+    </div>
+  </section>
+</main>
+
+<div id="report"></div>
+
+<script>
+// ── Data Awal ──
+const SEED_BALANCE = 2203154;
+const seed = [
+  {id:"s0",  d:"2026-10-01", b:"16", db:0,          k:2060266266, ket:"Tbs 11-17 Sep 26",       o:1,   seed:1},
+  {id:"s1",  d:"2026-10-02", b:"17", db:2060000000, k:0,          ket:"Pengambilan Tbs",         o:1,   seed:1},
+  {id:"adj", d:"2026-10-02", b:"",   db:40,         k:0,          ket:"Penyesuaian selisih saldo laporan", o:1.5, seed:1, adj:1},
+  {id:"s2",  d:"2026-10-08", b:"2",  db:0,          k:1529577373, ket:"Tbs 18-24 Sep 26",       o:1,   seed:1},
+  {id:"s3",  d:"2026-10-08", b:"2",  db:0,          k:1775561471, ket:"Tbs 25-30 Sep 26",       o:2,   seed:1},
+  {id:"s4",  d:"2026-10-09", b:"3",  db:2000000000, k:0,          ket:"Pengambilan Tbs",         o:1,   seed:1},
+  {id:"s5",  d:"2026-10-13", b:"29", db:1300000000, k:0,          ket:"Pengambilan Tbs",         o:1,   seed:1},
+  {id:"s6",  d:"2026-10-15", b:"8",  db:0,          k:2064002811, ket:"Tbs 1-8 Okt 26",         o:1,   seed:1},
+  {id:"s7",  d:"2026-10-16", b:"16", db:2070000000, k:0,          ket:"Pengambilan Tbs",         o:1,   seed:1},
+  {id:"s8",  d:"2026-10-22", b:"32", db:0,          k:1647090204, ket:"Tbs 9-15 Okt 26",        o:1,   seed:1},
+  {id:"s9",  d:"2026-10-23", b:"49", db:1640000000, k:0,          ket:"Pengambilan Tbs",         o:1,   seed:1},
+  {id:"s10", d:"2026-10-29", b:"8",  db:0,          k:1973123828, ket:"Tbs 16-22 Okt 26",       o:1,   seed:1},
+  {id:"s11", d:"2026-10-30", b:"9",  db:1980000000, k:0,          ket:"Pengambilan Tbs",         o:1,   seed:1},
+];
+
+const LS_KEY = "rekening-hendro-extra";
+const LS_USER = "rekening-hendro-user";
+const LS_AUTH = "rekening-hendro-auth";
+let extras = [];
+try { extras = JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch(e) { extras = []; }
+let currentUser = "";
+try { currentUser = localStorage.getItem(LS_AUTH) || ""; } catch(e) {}
+
+let currentFilter = "all";
+
+// ── LOGIN ──
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem(LS_USER)) || { admin: "admin" }; }
+  catch(e) { return { admin: "admin" }; }
+}
+function doLogin() {
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value;
+  const users = getUsers();
+  if (users[u] === p) {
+    try { localStorage.setItem(LS_AUTH, u); } catch(e) {}
+    showMain();
+  } else {
+    document.getElementById("login-err").style.display = "block";
+  }
+}
+function doLogout() {
+  try { localStorage.removeItem(LS_AUTH); } catch(e) {}
+  document.getElementById("main-page").style.display = "none";
+  document.getElementById("login-page").style.display = "flex";
+  document.getElementById("login-pass").value = "";
+}
+function ubahPassword() {
+  const u = prompt("Username:");
+  if (!u) return;
+  const lama = prompt("Password lama:");
+  const baru = prompt("Password baru:");
+  if (lama === null || baru === null) return;
+  const users = getUsers();
+  if (users[u] !== lama) { alert("Password lama salah."); return; }
+  if (baru.length < 4) { alert("Password baru minimal 4 karakter."); return; }
+  users[u] = baru;
+  try { localStorage.setItem(LS_USER, JSON.stringify(users)); } catch(e) {}
+  alert("Password berhasil diubah.");
+}
+function showMain() {
+  document.getElementById("login-page").style.display = "none";
+  document.getElementById("main-page").style.display = "block";
+  document.getElementById("show-user").textContent = currentUser;
+  render();
+}
+
+// ── Helpers ──
+const BULAN = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+function rp(n) { return new Intl.NumberFormat("id-ID").format(n) + ""; }
+function rp2(n) { return rp(n) + ",00"; } // format 2 desimal seperti laporan bank
+function dl(iso) {
+  const p = iso.split("-");
+  return p[2] + " " + BULAN[parseInt(p[1],10)-1] + " " + p[0];
+}
+function dlShort(iso) {
+  const p = iso.split("-");
+  return p[2] + "/" + p[1];
+}
+function esc(s) {
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ── Core: all() ──
+function all() {
+  const rows = [...seed, ...extras];
+  rows.sort((a, b) => a.d === b.d ? a.o - b.o : a.d.localeCompare(b.d));
+  let saldo = SEED_BALANCE;
+  rows.forEach(r => {
+    saldo = saldo - r.db + r.k;
+    r.s = saldo;
+  });
+  return rows;
+}
+
+// ── Stats ──
+function stats(r) {
+  const totalIn  = r.reduce((s, x) => s + x.k, 0);
+  const totalOut = r.reduce((s, x) => s + x.db, 0);
+  document.getElementById("st-in").textContent  = "Rp " + rp(totalIn);
+  document.getElementById("st-out").textContent = "Rp " + rp(totalOut);
+  document.getElementById("st-bal").textContent = "Rp " + rp(r.length ? r[r.length-1].s : SEED_BALANCE);
+}
+
+// ── Chart SVG ──
+function chart(r) {
+  if (!r.length) return;
+  const W = 900, H = 240, padL = 70, padR = 20, padT = 20, padB = 40;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const dates = r.map(x => x.d);
+  const minD = dates[0], maxD = dates[dates.length - 1];
+  const minT = new Date(minD).getTime(), maxT = new Date(maxD).getTime();
+  const vals = r.map(x => x.s);
+  const maxV = Math.max(...vals);
+  const ceil = Math.ceil(maxV / 1e9) * 1e9 || 1e9;
+  const x = d => padL + (new Date(d).getTime() - minT) / (maxT - minT || 1) * plotW;
+  const y = v => padT + (1 - v / ceil) * plotH;
+  let path = "M" + x(r[0].d) + "," + y(SEED_BALANCE);
+  r.forEach(row => {
+    const cx = x(row.d), cy = y(row.s);
+    path += "H" + cx + "V" + cy;
+  });
+  const area = path + "V" + y(0) + "H" + x(r[0].d) + "Z";
+  let xLabels = "";
+  for (let i = 0; i < r.length; i += Math.ceil(r.length / 8)) {
+    xLabels += `<text x="${x(r[i].d)}" y="${H - 10}" text-anchor="middle" class="chart-label">${dlShort(r[i].d)}</text>`;
+  }
+  let yTicks = "";
+  for (let v = 0; v <= ceil; v += ceil / 4) {
+    const yy = y(v);
+    yTicks += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="var(--border)" stroke-dasharray="4" />`;
+    yTicks += `<text x="${padL - 8}" y="${yy + 4}" text-anchor="end" class="chart-label">${(v/1e9).toFixed(1)} M</text>`;
+  }
+  document.getElementById("chart").innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      ${yTicks}
+      <path d="${area}" class="chart-area" />
+      <path d="${path}" class="chart-line" />
+      ${r.map(row => `<circle cx="${x(row.d)}" cy="${y(row.s)}" r="3.5" class="chart-dot" />`).join("")}
+      ${xLabels}
+    </svg>`;
+}
+
+// ── Bars TBS ──
+function bars(r) {
+  const tbsRows = r.filter(x => x.k > 0 && x.ket.toLowerCase().startsWith("tbs"));
+  const maxK = Math.max(...tbsRows.map(x => x.k), 1);
+  document.getElementById("bars").innerHTML = tbsRows.map(x => {
+    const w = (x.k / maxK * 100).toFixed(1);
+    return `<div class="bar-row">
+      <span class="bar-label">${esc(x.ket)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%">${rp(x.k)}</div></div>
+    </div>`;
+  }).join("");
+}
+
+// ── Table ──
+function table(r) {
+  const q = (document.getElementById("cari").value || "").toLowerCase();
+  const filtered = r.filter(row => {
+    if (currentFilter === "in"  && row.k === 0 && row.db === 0) return false;
+    if (currentFilter === "in"  && row.db > 0 && row.k === 0)   return false;
+    if (currentFilter === "out" && row.k > 0 && row.db === 0)   return false;
+    if (q) {
+      const hay = (row.ket + " " + row.b + " " + row.d).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const tbody = document.getElementById("tbody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted)">Tidak ada transaksi.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filtered.map(row => {
+    const delBtn = row.seed ? "" : `<button class="btn-danger" onclick="hapusSatu('${row.id}')">✕</button>`;
+    return `<tr${row.adj ? ' class="adj"' : ""}>
+      <td>${dl(row.d)}</td>
+      <td class="bukti">${row.b || "—"}</td>
+      <td>${esc(row.ket)}</td>
+      <td class="in">${row.k ? "Rp " + rp(row.k) : ""}</td>
+      <td class="out">${row.db ? "Rp " + rp(row.db) : ""}</td>
+      <td class="balance">Rp ${rp(row.s)}</td>
+      <td>${delBtn}</td>
+    </tr>`;
+  }).join("");
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.f === f));
+  render();
+}
+
+function render() {
+  const r = all();
+  stats(r);
+  chart(r);
+  bars(r);
+  table(r);
+}
+
+// ── Add / Delete ──
+function simpan() {
+  const d = document.getElementById("f-tgl").value;
+  const jenis = document.getElementById("f-jenis").value;
+  const angka = parseInt(document.getElementById("f-angka").value, 10);
+  const bukti = document.getElementById("f-bukti").value;
+  const ket = document.getElementById("f-ket").value;
+  if (!d || !angka || angka <= 0) {
+    alert("Tanggal dan jumlah (lebih dari 0) wajib diisi.");
+    return;
+  }
+  const row = {
+    id: "u" + Date.now(), d, b: bukti,
+    db: jenis === "out" ? angka : 0,
+    k:  jenis === "in"  ? angka : 0,
+    ket, o: 1
+  };
+  const testRows = [...seed, ...extras, row];
+  testRows.sort((a, b) => a.d === b.d ? a.o - b.o : a.d.localeCompare(b.d));
+  let saldo = SEED_BALANCE;
+  for (const r of testRows) {
+    saldo -= r.db; saldo += r.k;
+    if (saldo < 0) {
+      alert("Transaksi ditolak: saldo menjadi minus setelah transaksi ini.");
+      return;
+    }
+  }
+  extras.push(row);
+  save();
+  render();
+  document.getElementById("f-tgl").value = "";
+  document.getElementById("f-angka").value = "";
+  document.getElementById("f-bukti").value = "";
+  document.getElementById("f-ket").value = "";
+}
+
+function hapusSatu(id) {
+  extras = extras.filter(e => e.id !== id);
+  save();
+  render();
+}
+
+function hapusExtra() {
+  if (!extras.length) { alert("Tidak ada transaksi tambahan."); return; }
+  if (!confirm("Hapus semua transaksi tambahan?")) return;
+  extras = [];
+  save();
+  render();
+}
+
+function save() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(extras)); } catch(e) {}
+}
+
+// ── Data periode (dipakai untuk cetak, Excel, Word) ──
+function periodeData() {
+  const r = all();
+  const dari = document.getElementById("p-dari").value || "2026-10-01";
+  const sampai = document.getElementById("p-sampai").value || "2026-10-30";
+  const oleh = document.getElementById("p-oleh").value || "Hendro Anggoro";
+  const inPeriod = r.filter(x => x.d >= dari && x.d <= sampai);
+  let saldoAwal = SEED_BALANCE;
+  for (const x of r) if (x.d < dari) saldoAwal = x.s;
+  const totalIn  = inPeriod.reduce((s, x) => s + x.k, 0);
+  const totalOut = inPeriod.reduce((s, x) => s + x.db, 0);
+  return { dari, sampai, oleh, inPeriod, saldoAwal, totalIn, totalOut };
+}
+
+// ── Report (cetak) — format persis laporan bank ──
+function report() {
+  const P = periodeData();
+  let rows = "";
+  P.inPeriod.forEach((x, i) => {
+    rows += `<tr>
+      <td class="cen">${i+1}.</td>
+      <td class="cen">${x.b || ""}</td>
+      <td class="cen">${dlShort(x.d) + "/26"}</td>
+      <td class="cen"></td>
+      <td class="num">${rp2(x.db)}</td>
+      <td class="num">${rp2(x.k)}</td>
+      <td class="num">${rp2(x.s)}</td>
+      <td>${esc(x.ket)}</td>
+    </tr>`;
+  });
+  document.getElementById("report").innerHTML = `
+    <div class="kop">
+      <h1>PT. BPR MUKOMUKO MAKMUR</h1>
+      <p>Dusun Sibak, Kec. Ipuh Kabupaten Mukomuko, Bengkulu</p>
+    </div>
+    <div class="judul">LAPORAN TRANSAKSI REKENING</div>
+    <div class="data-nasabah">
+      <p>Nama: <b>HENDRO ANGGORO</b></p>
+      <p>No. Rekening: 330.2.00024.0</p>
+      <p>Alamat: DESA SIBAK KEC IPUH</p>
+      <p>Periode: ${dlShort(P.dari)}/26 s/d ${dlShort(P.sampai)}/26</p>
+    </div>
+    <table>
+      <thead><tr>
+        <th>NO</th><th>BUKTI</th><th>TANGGAL</th><th>JEN</th>
+        <th>DEBET</th><th>KREDIT</th><th>SALDO AKHIR</th><th>KET</th>
+      </tr></thead>
+      <tbody>
+        <tr class="saldo-awal">
+          <td></td><td></td><td></td><td></td>
+          <td></td><td></td>
+          <td class="num">${rp2(P.saldoAwal)}</td>
+          <td>Saldo Awal</td>
+        </tr>
+        ${rows}
+        <tr class="total-row">
+          <td colspan="4">TOTAL</td>
+          <td class="num">${rp2(P.totalOut)}</td>
+          <td class="num">${rp2(P.totalIn)}</td>
+          <td class="num">${rp2(P.inPeriod.length ? P.inPeriod[P.inPeriod.length-1].s : P.saldoAwal)}</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="ttd">
+      <p><b>Disiapkan oleh,</b></p>
+      <div class="space"></div>
+      <p><b>${esc(P.oleh)}</b></p>
+    </div>`;
+}
+
+function doPrint() {
+  report();
+  window.print();
+}
+
+// ── EXPORT EXCEL / WORD (tanpa library, format HTML tabel) ──
+function exportHtmlTable() {
+  const P = periodeData();
+  let rows = "";
+  P.inPeriod.forEach((x, i) => {
+    rows += `<tr>
+      <td style="text-align:center">${i+1}.</td>
+      <td style="text-align:center">${x.b || ""}</td>
+      <td style="text-align:center">${dlShort(x.d) + "/26"}</td>
+      <td style="text-align:center"></td>
+      <td style="text-align:right">${rp2(x.db)}</td>
+      <td style="text-align:right">${rp2(x.k)}</td>
+      <td style="text-align:right">${rp2(x.s)}</td>
+      <td>${esc(x.ket)}</td>
+    </tr>`;
+  });
+  return `
+    <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px">
+      <p style="font-size:16pt;font-weight:bold;margin:0">PT. BPR MUKOMUKO MAKMUR</p>
+      <p style="font-size:10pt;margin:2px 0">Dusun Sibak, Kec. Ipuh Kabupaten Mukomuko, Bengkulu</p>
+    </div>
+    <p style="text-align:center;font-weight:bold;font-size:13pt;margin:12px 0">LAPORAN TRANSAKSI REKENING</p>
+    <p style="font-size:10pt;margin:2px 0">Nama: <b>HENDRO ANGGORO</b></p>
+    <p style="font-size:10pt;margin:2px 0">No. Rekening: 330.2.00024.0</p>
+    <p style="font-size:10pt;margin:2px 0">Alamat: DESA SIBAK KEC IPUH</p>
+    <p style="font-size:10pt;margin:2px 0 10px">Periode: ${dlShort(P.dari)}/26 s/d ${dlShort(P.sampai)}/26</p>
+    <table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;font-size:9pt;width:100%">
+      <thead><tr>
+        <th style="text-align:center">NO</th><th style="text-align:center">BUKTI</th>
+        <th style="text-align:center">TANGGAL</th><th style="text-align:center">JEN</th>
+        <th style="text-align:center">DEBET</th><th style="text-align:center">KREDIT</th>
+        <th style="text-align:center">SALDO AKHIR</th><th style="text-align:center">KET</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td></td><td></td><td></td><td></td>
+          <td></td><td></td>
+          <td style="text-align:right">${rp2(P.saldoAwal)}</td>
+          <td><i>Saldo Awal</i></td>
+        </tr>
+        ${rows}
+        <tr style="font-weight:bold">
+          <td colspan="4">TOTAL</td>
+          <td style="text-align:right">${rp2(P.totalOut)}</td>
+          <td style="text-align:right">${rp2(P.totalIn)}</td>
+          <td style="text-align:right">${rp2(P.inPeriod.length ? P.inPeriod[P.inPeriod.length-1].s : P.saldoAwal)}</td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="text-align:right;margin-top:24px">
+      <p style="font-size:10pt;margin:2px 0"><b>Disiapkan oleh,</b></p>
+      <div style="height:48px"></div>
+      <p style="font-size:10pt;margin:2px 0"><b>${esc(P.oleh)}</b></p>
+    </div>`;
+}
+
+function download(filename, content, mime) {
+  const blob = new Blob([content], { type: mime + ";charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportExcel() {
+  const html = `<!DOCTYPE html><html xmlns:x="urn:schemas-microsoft-com:office:excel"><head>
+    <meta charset="UTF-8">
+    <xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+      <x:Name>Laporan</x:Name>
+      <x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions>
+    </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml>
+    </head><body>${exportHtmlTable()}</body></html>`;
+  download("Laporan_Transaksi_Rekening_Hendro_Anggoro.xls", html, "application/vnd.ms-excel");
+}
+
+function exportWord() {
+  const html = `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office"
+    xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8">
+    <style>@page{size:A4;margin:2cm}</style></head><body>${exportHtmlTable()}</body></html>`;
+  download("Laporan_Transaksi_Rekening_Hendro_Anggoro.doc", html, "application/msword");
+}
+
+// ── Init ──
+if (currentUser) {
+  showMain();
+} else {
+  document.getElementById("login-page").style.display = "flex";
+  document.getElementById("main-page").style.display = "none";
+  document.getElementById("login-pass").focus();
+}
+// Enter untuk login
+document.getElementById("login-pass").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+</script>
+</body>
+</html>
